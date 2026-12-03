@@ -140,3 +140,10 @@
     scroll-padding-top: 5rem;
   }
 }
+/* Chatwoot bubble: on phones, sit above the sticky Get connected / WhatsApp bar
+   (StickyMobileCTA) instead of covering its WhatsApp button. */
+@media (max-width: 767px) {
+  .woot-widget-bubble.woot-elements--right {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
