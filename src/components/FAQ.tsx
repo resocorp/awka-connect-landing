@@ -32,7 +32,7 @@ const faqs = [
   },
   {
     q: "What if my connection has a problem?",
-    a: "Call or WhatsApp us on 0911 101 1000 at any time. Our support team and technicians are based in Awka.",
+    a: "Message us on WhatsApp at 0911 101 1000, or call during the day. We reply to WhatsApp messages at any hour, and if a technician needs to visit, we book the visit with you. Our support team and technicians are based in Awka.",
   },
 ];
 

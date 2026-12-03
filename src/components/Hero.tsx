@@ -7,7 +7,7 @@ const included = [
   { icon: Cable, title: "Fibre to your building", desc: "We run fibre cable to your home or office." },
   { icon: Router, title: "Router supplied and maintained", desc: "We install it, look after it and replace it if it develops a fault." },
   { icon: MapPin, title: "Local team in Awka", desc: "Our office and technicians are here in town." },
-  { icon: Headphones, title: "Support any time", desc: "Call or WhatsApp 0911 101 1000, day or night." },
+  { icon: Headphones, title: "Help on WhatsApp", desc: "Message 0911 101 1000 at any hour and we reply. Repair visits are made during the day." },
 ];
 
 /** Thin fibre strands drawn behind the hero. Decorative only. */
