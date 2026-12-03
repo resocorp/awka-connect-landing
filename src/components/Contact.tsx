@@ -22,6 +22,49 @@ type TurnstileApi = {
 };
 const tsApi = (): TurnstileApi | undefined => (window as unknown as { turnstile?: TurnstileApi }).turnstile;
 
+const ContactRows = ({ plan }: { plan: string }) => (
+  <>
+    <li className="flex items-start gap-4">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-secondary shadow-sm">
+        <Phone className="h-5 w-5" />
+      </span>
+      <div>
+        <p className="font-semibold">Call us</p>
+        <a href="tel:09111011000" className="text-secondary underline underline-offset-4">0911 101 1000</a>
+      </div>
+    </li>
+    <li className="flex items-start gap-4">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-secondary shadow-sm">
+        <MessageCircle className="h-5 w-5" />
+      </span>
+      <div>
+        <p className="font-semibold">WhatsApp</p>
+        <a href={waLink("contact", plan)} target="_blank" rel="noopener noreferrer" className="text-secondary underline underline-offset-4">
+          0911 101 1000
+        </a>
+      </div>
+    </li>
+    <li className="flex items-start gap-4">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-secondary shadow-sm">
+        <Mail className="h-5 w-5" />
+      </span>
+      <div>
+        <p className="font-semibold">Email</p>
+        <a href="mailto:hello@phsweb.ng" className="text-secondary underline underline-offset-4">hello@phsweb.ng</a>
+      </div>
+    </li>
+    <li className="flex items-start gap-4">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-secondary shadow-sm">
+        <MapPin className="h-5 w-5" />
+      </span>
+      <div>
+        <p className="font-semibold">Office</p>
+        <p className="text-muted-foreground">2nd floor, Grace And Faith House, Onitsha-Enugu Expressway, Awka 420212, Anambra</p>
+      </div>
+    </li>
+  </>
+);
+
 const Contact = () => {
   const { toast } = useToast();
   const [form, setForm] = useState({ 
@@ -199,89 +242,30 @@ const Contact = () => {
   };
 
   return (
-    <section id="contact" className="relative bg-muted/50 px-4 py-12 md:px-8 md:py-20 overflow-hidden">
-      {/* Decorative background */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full translate-x-1/3 -translate-y-1/3 blur-3xl" />
-      <div className="absolute bottom-0 left-0 w-80 h-80 bg-accent/20 rounded-full -translate-x-1/3 translate-y-1/3 blur-3xl" />
-      <div className="absolute inset-0 opacity-[0.015]" style={{
-        backgroundImage: 'radial-gradient(circle, hsl(var(--foreground)) 1px, transparent 1px)',
-        backgroundSize: '28px 28px'
-      }} />
-      {/* Wifi signal rings */}
-      <div className="absolute top-20 right-20 hidden lg:block">
-        <div className="w-16 h-16 border-2 border-primary/10 rounded-full" />
-        <div className="absolute top-2 left-2 w-12 h-12 border-2 border-primary/8 rounded-full" />
-        <div className="absolute top-4 left-4 w-8 h-8 border-2 border-primary/5 rounded-full" />
-      </div>
-
-      <div className="relative mx-auto max-w-6xl">
-        {/* Heading — always on top */}
-        <div className="mb-8 md:mb-12">
-          <h2 className="mb-4 text-3xl font-bold text-foreground md:text-4xl">
-            Get Connected Today
-          </h2>
-          <p className="text-muted-foreground">
-            Ready to enjoy fast, reliable internet? Fill out the form or reach us directly.
+    <section id="contact" className="bg-muted px-4 py-16 md:px-8 md:py-24">
+      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
+        <div>
+          <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-secondary">Sign up</p>
+          <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">Get connected</h2>
+          <p className="mb-8 text-lg text-muted-foreground">
+            Send your details and our team will call you to confirm your address and book your installation.
+            Signing up is free.
           </p>
-        </div>
 
-        <div className="grid gap-8 md:gap-12 md:grid-cols-2">
-        {/* Contact details — below form on mobile, left on desktop */}
-        <div className="order-2 md:order-1">
-          <div className="space-y-5">
-            <div className="flex items-start gap-3">
-              <Phone className="mt-1 h-5 w-5 text-primary" />
-              <div>
-                <p className="font-medium text-foreground">Call Us</p>
-                <p className="text-sm text-muted-foreground">0911 101 1000</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <MessageCircle className="mt-1 h-5 w-5 text-primary" />
-              <div>
-                <p className="font-medium text-foreground">WhatsApp</p>
-                <a
-                  href={waLink("contact", form.plan)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-primary underline underline-offset-4"
-                >
-                  0911 101 1000
-                </a>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <Mail className="mt-1 h-5 w-5 text-primary" />
-              <div>
-                <p className="font-medium text-foreground">Email Support</p>
-                <a
-                  href="mailto:hello@phsweb.ng"
-                  className="text-sm text-primary underline underline-offset-4"
-                >
-                  hello@phsweb.ng
-                </a>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <MapPin className="mt-1 h-5 w-5 text-primary" />
-              <div>
-                <p className="font-medium text-foreground">Office Location</p>
-                <p className="text-sm text-muted-foreground">
-                  2nd floor, Grace And Faith House, Onitsha - Enugu Expy, Awka 420212, Anambra
-                </p>
-              </div>
-            </div>
-          </div>
+          {/* Contact details: below the form on phones, beside it on desktop */}
+          <ul className="hidden space-y-5 lg:block">
+            <ContactRows plan={form.plan} />
+          </ul>
         </div>
 
         {/* Form — show first on mobile, right on desktop */}
         <form
           onSubmit={handleSubmit}
-          className="order-1 md:order-2 rounded-xl border border-border bg-card p-6 shadow-sm md:p-8"
+          className="rounded-2xl border border-border bg-card p-6 shadow-sm md:p-8"
         >
           <div className="mb-6 space-y-4">
             <div>
-              <Label htmlFor="name">Full Name</Label>
+              <Label htmlFor="name">Full name</Label>
               <Input
                 id="name"
                 placeholder="Your full name"
@@ -291,29 +275,20 @@ const Contact = () => {
               />
             </div>
             <div>
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="you@example.com"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                required
-              />
-            </div>
-            <div>
-              <Label htmlFor="phone">Phone Number</Label>
+              <Label htmlFor="phone">Phone number (WhatsApp if you have it)</Label>
               <Input
                 id="phone"
                 type="tel"
-                placeholder="+234..."
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="0803 123 4567"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 required
               />
             </div>
             <div>
-              <Label htmlFor="plan">Select Plan</Label>
+              <Label htmlFor="plan">Plan</Label>
               <select
                 id="plan"
                 value={form.plan}
@@ -328,17 +303,17 @@ const Contact = () => {
               </select>
             </div>
             <div>
-              <Label htmlFor="address">Address</Label>
+              <Label htmlFor="address">Installation address</Label>
               <Input
                 id="address"
-                placeholder="Your installation address"
+                placeholder="Street, area and a landmark"
                 value={form.address}
                 onChange={(e) => setForm({ ...form, address: e.target.value })}
                 required
               />
             </div>
             <div>
-              <Label htmlFor="gps">GPS Location (Optional)</Label>
+              <Label htmlFor="gps">Your location (optional, helps our technicians find you)</Label>
               <div className="flex gap-2">
                 <Button
                   type="button"
@@ -348,7 +323,7 @@ const Contact = () => {
                   disabled={gpsLoading}
                 >
                   <Navigation className="h-4 w-4" />
-                  {gpsLoading ? "Getting location..." : form.gpsLat ? "Location captured ✓" : "Share GPS Location"}
+                  {gpsLoading ? "Getting location..." : form.gpsLat ? "Location shared" : "Share my location"}
                 </Button>
               </div>
               {form.gpsLat && form.gpsLong && (
@@ -356,6 +331,17 @@ const Contact = () => {
                   Lat: {parseFloat(form.gpsLat).toFixed(6)}, Long: {parseFloat(form.gpsLong).toFixed(6)}
                 </p>
               )}
+            </div>
+            <div>
+              <Label htmlFor="email">Email (optional)</Label>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+              />
             </div>
           </div>
           {/* Honeypot — hidden from humans, bots fill it in */}
@@ -386,17 +372,16 @@ const Contact = () => {
             </div>
           )}
 
-          <Button type="submit" className="w-full" size="lg" disabled={sending}>
-            {sending ? "Sending..." : "Sign Up — It's Free"}
+          <Button type="submit" className="h-12 w-full text-base font-semibold" size="lg" disabled={sending}>
+            {sending ? "Sending..." : "Sign up free"}
           </Button>
-          <div className="mt-3 text-center text-xs text-muted-foreground">
-            <p className="mb-1">Free sign-up.</p>
+          <div className="mt-3 text-center text-sm text-muted-foreground">
             {(() => {
               const m = PLANS.find((p) => p.name === form.plan)?.monthlyNaira;
               return m ? (
                 <p className="font-medium">
                   No installation fee. Pay for your first {UPFRONT_MONTHS} months (
-                  <span className="text-orange-600 font-bold">{naira(m * UPFRONT_MONTHS)}</span>
+                  <span className="font-bold text-foreground">{naira(m * UPFRONT_MONTHS)}</span>
                   ) and we install. After that, {naira(m)} a month.
                 </p>
               ) : (
@@ -405,7 +390,10 @@ const Contact = () => {
             })()}
           </div>
         </form>
-        </div>
+
+        <ul className="space-y-5 lg:hidden">
+          <ContactRows plan={form.plan} />
+        </ul>
       </div>
     </section>
   );

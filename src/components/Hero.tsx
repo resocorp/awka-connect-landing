@@ -1,118 +1,100 @@
-import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { MessageCircle, Wifi } from "lucide-react";
-import heroFamily from "@/assets/hero-family.jpg";
-import heroWorkers from "@/assets/hero-workers.jpg";
-import heroStudents from "@/assets/hero-students.jpg";
+import { MessageCircle, ArrowRight, Check, Cable, Router, MapPin, Headphones } from "lucide-react";
 import { waLink } from "@/lib/attribution";
-import { UPFRONT_LIST } from "@/data/plans";
+import { UPFRONT_MONTHS } from "@/data/plans";
 
-const slides = [
-  { src: heroFamily, alt: "Happy family browsing the internet together" },
-  { src: heroWorkers, alt: "Professionals collaborating in a workspace" },
-  { src: heroStudents, alt: "Students studying together on campus" },
+const included = [
+  { icon: Cable, title: "Fibre to your building", desc: "We run fibre cable to your home or office." },
+  { icon: Router, title: "Router supplied and maintained", desc: "We install it, look after it and replace it if it develops a fault." },
+  { icon: MapPin, title: "Local team in Awka", desc: "Our office and technicians are here in town." },
+  { icon: Headphones, title: "Support any time", desc: "Call or WhatsApp 0911 101 1000, day or night." },
 ];
 
+/** Thin fibre strands drawn behind the hero. Decorative only. */
+const Strands = () => (
+  <svg
+    aria-hidden="true"
+    className="pointer-events-none absolute inset-0 h-full w-full [mask-image:linear-gradient(to_right,transparent_40%,black_75%)]"
+    viewBox="0 0 1200 640"
+    preserveAspectRatio="xMidYMid slice"
+    fill="none"
+  >
+    {[0, 1, 2, 3, 4, 5].map((i) => (
+      <path
+        key={i}
+        d={`M-50 ${520 - i * 34} C 300 ${520 - i * 34}, 520 ${200 + i * 18}, 1250 ${120 + i * 30}`}
+        stroke="white"
+        strokeOpacity={0.05 + i * 0.012}
+        strokeWidth="1.5"
+      />
+    ))}
+    <path d="M-50 452 C 300 452, 520 236, 1250 180" stroke="hsl(6 69% 55%)" strokeOpacity="0.55" strokeWidth="2" />
+  </svg>
+);
+
 const Hero = () => {
-  const [current, setCurrent] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrent((prev) => (prev + 1) % slides.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, []);
-
   return (
-    <section className="relative min-h-[520px] overflow-hidden md:min-h-[700px]">
-      {/* Background slides */}
-      {slides.map((slide, i) => (
-        <div
-          key={slide.alt}
-          className="absolute inset-0 transition-opacity duration-1000 ease-in-out"
-          style={{ opacity: i === current ? 1 : 0 }}
-        >
-          <img
-            src={slide.src}
-            alt={slide.alt}
-            className="h-full w-full object-cover object-center"
-          />
-        </div>
-      ))}
+    <section className="relative overflow-hidden bg-ink px-4 text-ink-foreground md:px-8">
+      <Strands />
+      <div className="relative mx-auto grid max-w-6xl items-center gap-10 py-14 md:py-24 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+        <div>
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white/90">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+            Fibre broadband in Awka, Anambra
+          </p>
 
-      {/* Dark overlay for text readability */}
-      <div className="absolute inset-0 bg-black/60" />
+          <h1 className="mb-5 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
+            Fibre internet for your home or business.
+          </h1>
 
-      {/* Content */}
-      <div className="relative z-10 flex min-h-[520px] items-center px-4 py-10 md:min-h-[700px] md:px-8 md:py-0">
-        <div className="mx-auto w-full max-w-6xl">
-          <div className="max-w-xl">
-            {/* Badges */}
-            <div className="mb-4 flex flex-wrap gap-2">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm md:px-4 md:py-1.5 md:text-sm">
-                <Wifi className="h-3.5 w-3.5 md:h-4 md:w-4" />
-                Fibre Broadband
-              </div>
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/85 px-3 py-1 text-xs font-bold text-white backdrop-blur-sm md:px-4 md:py-1.5 md:text-sm">
-                No Installation Fee
-              </div>
-            </div>
+          <p className="mb-8 max-w-xl text-lg leading-relaxed text-white/85">
+            No installation fee and no contract. Pay your first {UPFRONT_MONTHS} months of the plan, and our
+            team installs your fibre and router.
+          </p>
 
-            <h1 className="mb-4 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl md:text-5xl lg:text-6xl">
-              Fast, Reliable Internet in{" "}
-              <span className="text-primary">Awka</span>
-            </h1>
-
-            <p className="mb-5 text-base text-white/85 md:text-xl">
-              Broadband you can count on — fibre connectivity
-              for homes and businesses. <strong>Free sign-up.</strong>
-            </p>
-
-            {/* Promo chips */}
-            <div className="mb-7 flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-3 py-1.5 text-xs text-white border border-white/20 backdrop-blur-sm md:text-sm">
-                <strong className="text-yellow-300">No installation fee:</strong>&nbsp;pay your first 2 months and we install ({UPFRONT_LIST})
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-3 py-1.5 text-xs text-white border border-white/20 backdrop-blur-sm md:text-sm">
-                🎁 Refer a friend →&nbsp;<strong className="text-green-300">2 weeks free</strong>
-              </span>
-            </div>
-
-            {/* CTAs — hidden on mobile (StickyMobileCTA handles it), visible md+ */}
-            <div className="hidden md:flex gap-3">
-              <Button size="lg" asChild>
-                <a href="#contact">Get Started — Free Sign-Up</a>
-              </Button>
-              <Button size="lg" variant="outline" className="gap-2 border-white/30 bg-white text-foreground hover:bg-white/90" asChild>
-                <a
-                  href={waLink("hero")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <MessageCircle className="h-5 w-5" />
-                  Chat on WhatsApp
-                </a>
-              </Button>
-            </div>
-
-            {/* Mobile CTA hint */}
-            <p className="md:hidden text-xs text-white/60 mt-1">Tap the bar below to get started for free ↓</p>
+          <div className="mb-8 flex flex-col gap-3 sm:flex-row">
+            <Button size="lg" className="h-12 px-7 text-base font-semibold" asChild>
+              <a href="#contact">
+                Get connected <ArrowRight className="h-4 w-4" />
+              </a>
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              className="h-12 border-white/40 bg-transparent px-7 text-base font-semibold text-white hover:bg-white hover:text-ink"
+              asChild
+            >
+              <a href={waLink("hero")} target="_blank" rel="noopener noreferrer">
+                <MessageCircle className="h-5 w-5" /> Chat on WhatsApp
+              </a>
+            </Button>
           </div>
-        </div>
-      </div>
 
-      {/* Slide indicators */}
-      <div className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 gap-2">
-        {slides.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => setCurrent(i)}
-            className={`h-2 rounded-full transition-all duration-300 ${
-              i === current ? "w-8 bg-white" : "w-2 bg-white/50"
-            }`}
-            aria-label={`Go to slide ${i + 1}`}
-          />
-        ))}
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/85">
+            {["Free sign-up", "No installation fee", "No contract"].map((t) => (
+              <li key={t} className="flex items-center gap-2">
+                <Check className="h-4 w-4 text-white" /> {t}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="rounded-2xl bg-white p-6 text-foreground shadow-2xl md:p-8">
+          <p className="mb-5 text-sm font-semibold uppercase tracking-wider text-secondary">What you get</p>
+          <ul className="space-y-5">
+            {included.map((item) => (
+              <li key={item.title} className="flex gap-4">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent text-secondary">
+                  <item.icon className="h-5 w-5" />
+                </span>
+                <span>
+                  <span className="block font-semibold">{item.title}</span>
+                  <span className="block text-sm text-muted-foreground">{item.desc}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );
