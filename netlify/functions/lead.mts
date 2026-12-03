@@ -213,14 +213,20 @@ export default async (req: Request, context?: Ctx): Promise<Response> => {
     // under a different email — searching email alone missed them, and the
     // create then failed with "Phone number has already been taken".
     type CwContact = { id: number; custom_attributes?: Record<string, string> };
-    const search = async (q?: string): Promise<CwContact | undefined> => {
+    // Chatwoot's search matches PARTS of a name, email or phone, so its first hit can
+    // be someone else: on 2026-12-03 a scanner's "+23480000000" landed on, and
+    // overwrote, an existing contact. Reuse a contact only on an EXACT email or phone.
+    type CwHit = CwContact & { email?: string | null; phone_number?: string | null };
+    const search = async (q: string | undefined, exact: (c: CwHit) => boolean): Promise<CwContact | undefined> => {
       if (!q) return undefined;
-      const r = await chatwoot<{ payload?: CwContact[] }>(
+      const r = await chatwoot<{ payload?: CwHit[] }>(
         `/contacts/search?q=${encodeURIComponent(q)}`
       );
-      return r.payload?.[0];
+      return r.payload?.find(exact);
     };
-    const existing = (await search(email)) ?? (await search(phone));
+    const existing =
+      (await search(email, (c) => (c.email ?? "").toLowerCase() === email)) ??
+      (await search(phone, (c) => (c.phone_number ?? "") === phone));
     let contactId = existing?.id;
 
     if (existing) {
