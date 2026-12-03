@@ -32,6 +32,39 @@ interface LeadBody {
   gpsLong?: string | null;
   _gotcha?: string;
   attribution?: Attribution;
+  turnstileToken?: string;
+  turnstileError?: string;
+}
+
+/**
+ * Cloudflare Turnstile, the "are you human" check (2026-12-03, operator "go ahead").
+ * Widget "phsweb.ng contact form" (sitekey 0x4AAAAAAGekHgxv7U0yLKJ4, account
+ * Conwuemelie@gmail.com's); the secret is the Netlify env var TURNSTILE_SECRET.
+ * Off switch: delete that env var (the check is skipped when it is unset).
+ * A lead without a valid pass is refused with `challenge: true`, and the form offers
+ * WhatsApp with the details prefilled, so a real person is never lost (the /awka lesson).
+ * Cloudflare unreachable -> let the lead in and log it: the junk filter and the
+ * per-IP limit still stand.
+ */
+const GRACE_UNTIL = Date.parse("2026-12-03T21:00:00+01:00"); // pages loaded before the deploy have no widget
+
+async function humanCheck(token: string | undefined, clientErr: string | undefined, ip: string): Promise<string | null> {
+  const secret = process.env.TURNSTILE_SECRET;
+  if (!secret) return null;
+  if (!token) {
+    if (Date.now() < GRACE_UNTIL && !clientErr) return null;
+    return `no token (client: ${clientErr || "none"})`;
+  }
+  try {
+    const form = new URLSearchParams({ secret, response: token.slice(0, 2048) });
+    if (ip && ip !== "unknown") form.set("remoteip", ip);
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form });
+    const v = (await r.json()) as { success?: boolean; "error-codes"?: string[]; hostname?: string };
+    return v.success ? null : `refused: ${(v["error-codes"] ?? []).join(",") || "unknown"}`;
+  } catch (e) {
+    console.error("[lead] siteverify unreachable, letting the lead in:", String(e).slice(0, 200));
+    return null;
+  }
 }
 
 const json = (body: unknown, status = 200) =>
@@ -146,7 +179,12 @@ export default async (req: Request, context?: Ctx): Promise<Response> => {
   if (phone && !NG_MOBILE.test(phone)) {
     return json({ error: "Please enter a Nigerian mobile number, for example 08031234567" }, 400);
   }
-  console.log("[lead] accepted:", JSON.stringify({ ip, ua }));
+  const notHuman = await humanCheck(body.turnstileToken, body.turnstileError, ip);
+  if (notHuman) {
+    console.warn("[lead] challenge:", JSON.stringify({ notHuman, ip, ua, name: name.slice(0, 80) }));
+    return json({ error: "We could not confirm you are human. Please send your details on WhatsApp instead.", challenge: true }, 403);
+  }
+  console.log("[lead] accepted:", JSON.stringify({ ip, ua, human: body.turnstileToken ? "checked" : "grace" }));
 
   const attribution = body.attribution ?? {};
   const customAttributes: Record<string, string> = {};

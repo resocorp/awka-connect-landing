@@ -1,11 +1,26 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MessageCircle, Phone, MapPin, Mail, Navigation } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { PLANS } from "@/data/plans";
-import { waLink, getAttribution } from "@/lib/attribution";
+import { waLink, getAttribution, WHATSAPP_NUMBER } from "@/lib/attribution";
+
+/*
+ * Cloudflare Turnstile, the "are you human" check (2026-12-03). Built the way the
+ * sabiwifi.com/awka fix taught (10-04): explicit render as soon as the script loads,
+ * submit WAITS for the pass (up to 8 s), and when there is none the form says why
+ * (turnstileError) and offers WhatsApp with the details prefilled. Mostly invisible:
+ * a box appears only when Cloudflare wants a tick.
+ */
+const TURNSTILE_SITEKEY = "0x4AAAAAAGekHgxv7U0yLKJ4";
+const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+type TurnstileApi = {
+  render: (el: HTMLElement, opts: Record<string, unknown>) => string;
+  reset: (id?: string) => void;
+};
+const tsApi = (): TurnstileApi | undefined => (window as unknown as { turnstile?: TurnstileApi }).turnstile;
 
 const Contact = () => {
   const { toast } = useToast();
@@ -20,22 +35,83 @@ const Contact = () => {
     _gotcha: ""
   });
   const [gpsLoading, setGpsLoading] = useState(false);
-  const [humanChecked, setHumanChecked] = useState(false);
+  const [challenged, setChallenged] = useState(false);
+  const [sending, setSending] = useState(false);
+  const tsBox = useRef<HTMLDivElement>(null);
+  const tsId = useRef<string | undefined>();
+  const tsToken = useRef("");
+  const tsErr = useRef("");
+
+  useEffect(() => {
+    let cancelled = false;
+    const render = () => {
+      const api = tsApi();
+      if (cancelled || !api || !tsBox.current || tsId.current) return;
+      try {
+        tsId.current = api.render(tsBox.current, {
+          sitekey: TURNSTILE_SITEKEY,
+          appearance: "interaction-only",
+          retry: "auto",
+          "refresh-expired": "auto",
+          callback: (t: string) => { tsToken.current = t; tsErr.current = ""; },
+          "expired-callback": () => { tsToken.current = ""; },
+          "error-callback": (code: string) => { tsToken.current = ""; tsErr.current = String(code || "error"); },
+        });
+      } catch (e) {
+        tsErr.current = "not-rendered";
+      }
+    };
+    if (tsApi()) render();
+    else {
+      let s = document.querySelector<HTMLScriptElement>(`script[src="${TURNSTILE_SRC}"]`);
+      if (!s) {
+        s = document.createElement("script");
+        s.src = TURNSTILE_SRC;
+        s.async = true;
+        s.onerror = () => { tsErr.current = "script-not-loaded"; };
+        document.head.appendChild(s);
+      }
+      s.addEventListener("load", render);
+    }
+    return () => { cancelled = true; };
+  }, []);
+
+  const waitForPass = async (ms: number) => {
+    const end = Date.now() + ms;
+    while (!tsToken.current && !tsErr.current && Date.now() < end) {
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    return tsToken.current;
+  };
+
+  const resetPass = () => {
+    tsToken.current = "";
+    try { tsApi()?.reset(tsId.current); } catch { /* widget gone */ }
+  };
+
+  const whatsappWithDetails = () => {
+    const text = [
+      "Hi PHSWEB, I'd like to sign up.",
+      `Name: ${form.name}`,
+      form.phone ? `Phone: ${form.phone}` : "",
+      form.email ? `Email: ${form.email}` : "",
+      `Plan: ${form.plan}`,
+      form.address ? `Address: ${form.address}` : "",
+    ].filter(Boolean).join("\n");
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+  };
 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!humanChecked) {
-      toast({
-        title: "Please confirm you're human",
-        description: "Tick the checkbox before submitting.",
-        variant: "destructive"
-      });
-      return;
-    }
-    
+    if (sending) return;
+    setSending(true);
+    setChallenged(false);
+
     try {
+      const pass = await waitForPass(8000);
+      const passErr = pass ? undefined : (tsErr.current || (tsApi() ? "no-token-after-wait" : "script-not-loaded"));
       const response = await fetch('/api/lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -48,7 +124,9 @@ const Contact = () => {
           gpsLat: form.gpsLat || null,
           gpsLong: form.gpsLong || null,
           _gotcha: form._gotcha,
-          attribution: getAttribution()
+          attribution: getAttribution(),
+          turnstileToken: pass || undefined,
+          turnstileError: passErr
         })
       });
 
@@ -56,6 +134,11 @@ const Contact = () => {
         throw new Error("Too many requests from your network. Please wait a few minutes, or message us on WhatsApp.");
       }
       const data = await response.json().catch(() => ({}));
+      resetPass(); // a pass works once
+      if (response.status === 403 && data.challenge) {
+        setChallenged(true);
+        throw new Error(data.error);
+      }
 
       if (response.ok) {
         toast({
@@ -63,7 +146,6 @@ const Contact = () => {
           description: "We'll reach out to you shortly. Thank you!",
         });
         setForm({ name: "", email: "", phone: "", plan: PLANS[0].name, address: "", gpsLat: "", gpsLong: "", _gotcha: "" });
-        setHumanChecked(false);
       } else {
         throw new Error(data.error || 'Failed to submit');
       }
@@ -76,6 +158,8 @@ const Contact = () => {
         description: msg,
         variant: "destructive"
       });
+    } finally {
+      setSending(false);
     }
   };
 
@@ -285,18 +369,25 @@ const Contact = () => {
             autoComplete="off"
           />
 
-          <label className="flex items-center gap-2 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={humanChecked}
-              onChange={(e) => setHumanChecked(e.target.checked)}
-              className="h-4 w-4 rounded border-input accent-primary"
-            />
-            <span className="text-sm text-muted-foreground">I confirm I am a human</span>
-          </label>
+          {/* Turnstile: invisible unless Cloudflare wants a tick */}
+          <div ref={tsBox} className="mb-3 flex justify-center" />
 
-          <Button type="submit" className="w-full" size="lg" disabled={!humanChecked}>
-            Sign Up — It's Free
+          {challenged && (
+            <div className="mb-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+              <p className="mb-2">We could not confirm you are human on this browser. Send your details on WhatsApp and we will set you up.</p>
+              <a
+                href={whatsappWithDetails()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-md bg-green-600 px-3 py-2 font-medium text-white"
+              >
+                <MessageCircle className="h-4 w-4" /> Send on WhatsApp
+              </a>
+            </div>
+          )}
+
+          <Button type="submit" className="w-full" size="lg" disabled={sending}>
+            {sending ? "Sending..." : "Sign Up — It's Free"}
           </Button>
           <div className="mt-3 text-center text-xs text-muted-foreground">
             <p className="mb-1">Free sign-up. No installation fee.</p>
