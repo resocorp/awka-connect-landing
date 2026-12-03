@@ -81,7 +81,40 @@ async function chatwoot<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
-export default async (req: Request): Promise<Response> => {
+/**
+ * Junk filter (2026-12-03). An automated scanner posted ~75 fake leads in 15
+ * minutes ("i55-p4", a@b.c, example.com, <script>, ' OR 1=1--, ${7*7}, 255-char
+ * names, +2348000000000). Obvious junk is answered like a real submission (as
+ * the honeypot is) and logged, so the tool learns nothing; a real person who
+ * mistypes a phone number gets told how to fix it.
+ */
+const RESERVED_DOMAIN = /(^|\.)(example|test|invalid|localhost|mailinator|yopmail)(\.|$)/i;
+const EMAIL_OK = /^[^\s@<>()[\]\\,;:"]{1,64}@([a-z0-9-]{2,63}\.)+[a-z]{2,24}$/i;
+
+function junkReason(name: string, email: string, rawPhone: string | undefined, body: LeadBody): string | null {
+  if (name.length > 80) return "name too long";
+  if (/[<>{}$`\\]|--|\bOR\s+1=1\b/i.test(name)) return "code in name";
+  if (/^i\d+-/i.test(name)) return "test-tool name";
+  for (const v of [body.plan, body.address]) {
+    if (v && (String(v).length > 500 || /<\s*script|\$\{|\bOR\s+1=1\b/i.test(String(v)))) return "code in a field";
+  }
+  if (email) {
+    if (email.length > 100 || !EMAIL_OK.test(email)) return "bad email";
+    if (RESERVED_DOMAIN.test(email.split("@")[1])) return "test email domain";
+  }
+  if (rawPhone) {
+    const d = rawPhone.replace(/[^0-9]/g, "");
+    if (/(\d)\1{6,}/.test(d)) return "repeated-digit phone";
+  }
+  return null;
+}
+
+/** +234 then a real Nigerian mobile (70x, 80x, 81x, 90x, 91x...): 13 characters. */
+const NG_MOBILE = /^\+234[789][01]\d{8}$/;
+
+type Ctx = { ip?: string };
+
+export default async (req: Request, context?: Ctx): Promise<Response> => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   let body: LeadBody;
@@ -103,6 +136,18 @@ export default async (req: Request): Promise<Response> => {
     return json({ error: "Name and either an email or phone number are required" }, 400);
   }
 
+  const ip = context?.ip || req.headers.get("x-nf-client-connection-ip") || "unknown";
+  const ua = (req.headers.get("user-agent") || "").slice(0, 160);
+  const junk = junkReason(name, email, body.phone, body);
+  if (junk) {
+    console.warn("[lead] junk dropped:", JSON.stringify({ junk, ip, ua, name: name.slice(0, 80), email: email.slice(0, 80) }));
+    return json({ ok: true });
+  }
+  if (phone && !NG_MOBILE.test(phone)) {
+    return json({ error: "Please enter a Nigerian mobile number, for example 08031234567" }, 400);
+  }
+  console.log("[lead] accepted:", JSON.stringify({ ip, ua }));
+
   const attribution = body.attribution ?? {};
   const customAttributes: Record<string, string> = {};
   const put = (k: string, v?: string | null) => {
@@ -117,6 +162,7 @@ export default async (req: Request): Promise<Response> => {
   put("utm_campaign", attribution.utm_campaign);
   put("referrer", attribution.referrer);
   put("landing_path", attribution.landing_path);
+  put("lead_ip", ip);
 
   try {
     const inboxId = Number(env("CHATWOOT_LEADS_INBOX_ID"));
@@ -223,4 +269,10 @@ export default async (req: Request): Promise<Response> => {
   }
 };
 
-export const config = { path: "/api/lead" };
+// Netlify's own per-IP limit (2026-12-03): 3 leads per 3 minutes per address,
+// the 4th gets a 429 before this code runs. Loose on purpose: Nigerian mobile
+// CGNAT puts many people behind one address (the /awka lesson, 10-04).
+export const config = {
+  path: "/api/lead",
+  rateLimit: { windowLimit: 3, windowSize: 180, aggregateBy: ["ip", "domain"] },
+};

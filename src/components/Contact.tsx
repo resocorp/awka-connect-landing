@@ -52,7 +52,10 @@ const Contact = () => {
         })
       });
 
-      const data = await response.json();
+      if (response.status === 429) {
+        throw new Error("Too many requests from your network. Please wait a few minutes, or message us on WhatsApp.");
+      }
+      const data = await response.json().catch(() => ({}));
 
       if (response.ok) {
         toast({
@@ -65,9 +68,12 @@ const Contact = () => {
         throw new Error(data.error || 'Failed to submit');
       }
     } catch (error) {
+      const msg = error instanceof Error && error.message && error.message !== 'Failed to submit' && !/fetch|JSON/i.test(error.message)
+        ? error.message
+        : "Something went wrong. Please try again or contact us directly.";
       toast({
         title: "Error",
-        description: "Something went wrong. Please try again or contact us directly.",
+        description: msg,
         variant: "destructive"
       });
     }
