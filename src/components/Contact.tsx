@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MessageCircle, Phone, MapPin, Mail, Navigation } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { PLANS } from "@/data/plans";
+import { PLANS, UPFRONT_MONTHS, naira } from "@/data/plans";
 import { waLink, getAttribution, WHATSAPP_NUMBER } from "@/lib/attribution";
 
 /*
@@ -390,11 +390,19 @@ const Contact = () => {
             {sending ? "Sending..." : "Sign Up — It's Free"}
           </Button>
           <div className="mt-3 text-center text-xs text-muted-foreground">
-            <p className="mb-1">Free sign-up. No installation fee.</p>
-            <p className="font-medium">
-              Pay your first 2 months and we install, from{" "}
-              <span className="text-orange-600 font-bold">₦50,000</span>
-            </p>
+            <p className="mb-1">Free sign-up.</p>
+            {(() => {
+              const m = PLANS.find((p) => p.name === form.plan)?.monthlyNaira;
+              return m ? (
+                <p className="font-medium">
+                  No installation fee. Pay for your first {UPFRONT_MONTHS} months (
+                  <span className="text-orange-600 font-bold">{naira(m * UPFRONT_MONTHS)}</span>
+                  ) and we install. After that, {naira(m)} a month.
+                </p>
+              ) : (
+                <p className="font-medium">No installation fee. We will confirm the price with you before we install.</p>
+              );
+            })()}
           </div>
         </form>
         </div>

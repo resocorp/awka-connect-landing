@@ -113,3 +113,10 @@ export const PLANS: Plan[] = [
 
 /** Names only, for the contact form's plan picker. */
 export const PLAN_NAMES = PLANS.map((p) => p.name);
+
+/** "Home ₦50,000 · SME ₦60,000 · Power ₦80,000": what the first UPFRONT_MONTHS cost on each fixed-price plan
+ *  (operator 2026-12-03: "from ₦50,000" was confusing; name the plans and the amounts). */
+export const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
+export const UPFRONT_LIST = PLANS.filter((p) => p.monthlyNaira)
+  .map((p) => `${p.name.replace(/ Plan$/, "")} ${naira((p.monthlyNaira as number) * UPFRONT_MONTHS)}`)
+  .join(" · ");

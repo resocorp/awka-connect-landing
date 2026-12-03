@@ -5,6 +5,7 @@ import heroFamily from "@/assets/hero-family.jpg";
 import heroWorkers from "@/assets/hero-workers.jpg";
 import heroStudents from "@/assets/hero-students.jpg";
 import { waLink } from "@/lib/attribution";
+import { UPFRONT_LIST } from "@/data/plans";
 
 const slides = [
   { src: heroFamily, alt: "Happy family browsing the internet together" },
@@ -70,7 +71,7 @@ const Hero = () => {
             {/* Promo chips */}
             <div className="mb-7 flex flex-wrap gap-2">
               <span className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-3 py-1.5 text-xs text-white border border-white/20 backdrop-blur-sm md:text-sm">
-                Fibre from&nbsp;<strong className="text-yellow-300">₦50,000</strong>&nbsp;· first 2 months, installation included
+                <strong className="text-yellow-300">No installation fee:</strong>&nbsp;pay your first 2 months and we install ({UPFRONT_LIST})
               </span>
               <span className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-3 py-1.5 text-xs text-white border border-white/20 backdrop-blur-sm md:text-sm">
                 🎁 Refer a friend →&nbsp;<strong className="text-green-300">2 weeks free</strong>

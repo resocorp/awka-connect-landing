@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { X, Tag, Users } from "lucide-react";
+import { UPFRONT_LIST } from "@/data/plans";
 
 const PromoBanner = () => {
   const [visible, setVisible] = useState(true);
@@ -21,10 +22,9 @@ const PromoBanner = () => {
         <div className="md:hidden text-center space-y-0.5">
           <p className="text-sm font-semibold leading-snug flex flex-wrap items-center justify-center gap-x-1.5">
             <Tag className="h-3.5 w-3.5 shrink-0" />
-            <strong>No installation fee</strong>
-            <span>· Fibre from</span>
-            <strong>₦50,000</strong>
-            <span className="opacity-85 text-xs">(first 2 months)</span>
+            <strong>No installation fee:</strong>
+            <span>pay your first 2 months and we install</span>
+            <span className="text-xs opacity-90">({UPFRONT_LIST})</span>
             <a
               href="#contact"
               className="ml-1 rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-primary hover:bg-white/90 transition-colors"
@@ -42,7 +42,7 @@ const PromoBanner = () => {
         <div className="hidden md:flex items-center justify-center gap-x-6 gap-y-1 flex-wrap text-sm font-medium text-center">
           <span className="flex items-center gap-1.5">
             <Tag className="h-4 w-4 shrink-0" />
-            <strong>No installation fee:</strong>&nbsp;pay your first 2 months and we install fibre, from&nbsp;<strong>₦50,000</strong>
+            <strong>No installation fee:</strong>&nbsp;pay your first 2 months and we install&nbsp;<span className="opacity-90">({UPFRONT_LIST})</span>
           </span>
           <span className="opacity-60">|</span>
           <span className="flex items-center gap-1.5">
